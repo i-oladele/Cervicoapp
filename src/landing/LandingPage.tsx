@@ -32,7 +32,7 @@ export function LandingPage() {
   const { language, setLanguage, t } = useLanguage();
   const c = (key: keyof typeof copy) => copy[key][language];
   // The app reads the same parameter, so it opens in the language chosen here.
-  const appUrl = `/?lang=${language}`;
+  const appUrl = `/app/?lang=${language}`;
 
   useEffect(() => {
     const url = new URL(window.location.href);

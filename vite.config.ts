@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import path from 'path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -15,12 +15,33 @@ const https =
     ? { key: fs.readFileSync(certKey), cert: fs.readFileSync(certFile) }
     : undefined
 
+// /welcome/ is the same page as /, so the build copies it instead of keeping a second source file.
+// In development, Vite already serves the root page there; only /app needs its trailing slash.
+const redirectApp = (server: { middlewares: { use: (fn: (req: any, res: any, next: () => void) => void) => void } }) => {
+  server.middlewares.use((req, res, next) => {
+    if (!/^\/app(\?|$)/.test(req.url || '')) return next()
+    res.statusCode = 302
+    res.setHeader('Location', req.url.replace('/app', '/app/'))
+    res.end()
+  })
+}
+const pageAddresses: Plugin = {
+  name: 'page-addresses',
+  configureServer: redirectApp,
+  configurePreviewServer: redirectApp,
+  writeBundle({ dir }) {
+    fs.mkdirSync(path.join(dir!, 'welcome'), { recursive: true })
+    fs.copyFileSync(path.join(dir!, 'index.html'), path.join(dir!, 'welcome/index.html'))
+  },
+}
+
 export default defineConfig({
   plugins: [
     // The React and Tailwind plugins are both required for Make, even if
     // Tailwind is not being actively used – do not remove them
     react(),
     tailwindcss(),
+    pageAddresses,
     // Plugin to resolve figma:asset/ imports
     {
       name: 'figma-assets',
@@ -42,9 +63,10 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        app: path.resolve(__dirname, 'index.html'),
-        // Landing page, served at /welcome/
-        welcome: path.resolve(__dirname, 'welcome/index.html'),
+        // Landing page, served at / and /welcome/
+        landing: path.resolve(__dirname, 'index.html'),
+        // The app, served at /app/
+        app: path.resolve(__dirname, 'app/index.html'),
       },
     },
   },

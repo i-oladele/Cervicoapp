@@ -2,7 +2,7 @@
 
 **A bilingual (English and Yoruba) cervical screening education app built for a research study.**
 
-Live: [cervicoapp.vercel.app](https://cervicoapp.vercel.app)
+Live: [cervicoapp.vercel.app](https://cervicoapp.vercel.app) (landing page, also at `/welcome`) and [cervicoapp.vercel.app/app](https://cervicoapp.vercel.app/app/) (the app)
 
 Cervical cancer is largely preventable through screening, but uptake stays low where women have little information about it. This app takes study participants through consent, a baseline questionnaire, short learning modules, an endline questionnaire and planning a screening appointment, and reminds them by push notification along the way. It collects the study data the research team needs to measure change in knowledge.
 
@@ -34,7 +34,7 @@ The interface was designed in Figma first ([design file](https://www.figma.com/d
 ```bash
 npm install
 cp .env.example .env    # add VITE_VAPID_PUBLIC_KEY to test push notifications
-npm run dev             # http://localhost:5175
+npm run dev             # landing page: http://localhost:5175, app: http://localhost:5175/app/
 ```
 
 Push notifications need HTTPS, even locally. To test them on your machine or phone, create local certificates with [mkcert](https://github.com/FiloSottile/mkcert) in the project folder:

@@ -25,6 +25,8 @@ assert.equal(shown('endline',{'14':'No','27':'No','29':'No'}).length,41);
 const handlers={};let notification;
 vm.runInNewContext(fs.readFileSync('public/sw.js','utf8'),{self:{addEventListener:(name,fn)=>handlers[name]=fn,registration:{showNotification:async(title,options)=>notification={title,options}}}});
 let pending;handlers.push({data:{json:()=>({title:'Ìránnilétí àyẹ̀wò',body:'Ọjọ́ àyẹ̀wò rẹ',data:{url:'/'}})},waitUntil:p=>pending=p});await pending;
+assert.equal(notification.options.data.url,'/app/','Reminders must open the app, not the landing page');
+assert.equal(JSON.parse(fs.readFileSync('public/manifest.json','utf8')).start_url,'/app/','The Home Screen icon must open the app');
 assert.equal(notification.title,'Ìránnilétí àyẹ̀wò');assert.equal(notification.options.body,'Ọjọ́ àyẹ̀wò rẹ');
 await build({entryPoints:['supabase/functions/server/index.ts'],bundle:true,write:false,platform:'neutral',external:['npm:*','jsr:*']});
 
