@@ -57,6 +57,11 @@ const faqCount=Number(fs.readFileSync('src/app/components/LibraryScreen.tsx','ut
 for(let i=1;i<=faqCount;i++)for(const l of ['en','yo'])assert.ok(translations[l][`library.faq${i}.q`]&&translations[l][`library.faq${i}.a`],`FAQ ${i} missing in ${l}`);
 assert.match(Object.keys(translations.en).filter(k=>k.startsWith('library.faq')).map(k=>translations.en[k]).join(' '),/\bVIA\b[^.]*\(visual inspection with acetic acid\)/,'FAQ on VIA missing');
 for(const f of fs.readdirSync('src/assets'))assert.ok(fs.statSync('src/assets/'+f).size<500_000,`Asset ${f} is over 500 KB`);
+// Landing page: both languages present, and no lesson facts (they are locked until the baseline is done)
+const landing=await load('src/landing/content.ts');
+const landingText=[...Object.values(landing.copy),...landing.steps.flatMap(s=>[s.title,s.body]),...landing.questions.flatMap(q=>[q.q,q.a])];
+for(const item of landingText)for(const l of ['en','yo'])assert.ok(item[l]?.trim(),`Landing text missing ${l}: ${item.en}`);
+assert.doesNotMatch(landingText.map(i=>i.en+' '+i.yo).join(' '),/HPV|papilloma|\bVIA\b|Pap smear|HIV|hygiene|symptom|partners|30.49|àmì àìsàn/i,'Landing page must not teach what the baseline questionnaire tests');
 const ui=['AssessmentScreen','AuthScreen','HomeScreen','LibraryScreen','ScreeningScreen','ScreeningCompletionModal','PushNotificationSettings'].map(n=>fs.readFileSync(`src/app/components/${n}.tsx`,'utf8')).join('\n');
 for(const english of ['Complete your baseline assessment before','Complete baseline and learning modules','>Section {','Study facility<','Questionnaire serial number<','Forgot PIN?<','Have you done your','"Completed"','Book Screening Appointment','Enable push notifications before','Choose a centre and','Please specify"'])assert.ok(!ui.includes(english),`Hard-coded English left in UI: ${english}`);
 assert.match(translations.en['auth.phoneError'],/0 followed by 10 digits/,'Phone error should mention numbers starting with 0');

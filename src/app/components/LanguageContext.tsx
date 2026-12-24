@@ -514,7 +514,9 @@ translations.yo['auth.recoveryIntro']='Tẹ kóòdù ìmúpadàbọ̀ tí o fi p
 translations.en['library.listenUnsupported']='A voice for this language is unavailable on this device. You can read the text or enable a matching voice in your device settings.';
 translations.yo['library.listenUnsupported']='Ohùn fún èdè yìí kò sí lórí ẹ̀rọ yìí. O lè ka ọ̀rọ̀ náà tàbí ṣí ohùn tó bá èdè náà mu nínú ètò ẹ̀rọ rẹ.';
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguage] = useState<Language>("en");
+  const [language, setLanguage] = useState<Language>(() =>
+    // The landing page links here with ?lang=yo so the app opens in the language chosen there.
+    new URLSearchParams(window.location.search).get("lang") === "yo" ? "yo" : "en");
   // Screen readers pick their voice and pronunciation from <html lang>.
   useEffect(() => { document.documentElement.lang = language; }, [language]);
   useEffect(()=>{document.documentElement.lang=language;},[language]);

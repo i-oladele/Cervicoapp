@@ -39,6 +39,15 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  build: {
+    rollupOptions: {
+      input: {
+        app: path.resolve(__dirname, 'index.html'),
+        // Landing page, served at /welcome/
+        welcome: path.resolve(__dirname, 'welcome/index.html'),
+      },
+    },
+  },
   server: {
     https,
     port: 5175,
