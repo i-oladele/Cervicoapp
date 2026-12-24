@@ -49,19 +49,30 @@ const appointmentPhone=account.phone;
 const today=new Date(Date.now()+3600000).toISOString().slice(0,10);
 assert.equal((await call('/screening',{phone:appointmentPhone,age:35,center:'asubiaro',date:'2026-02-30',reminder:false})).status,400);
 assert.equal((await call('/screening',{phone:appointmentPhone,age:35,center:'unknown',date:today,reminder:false})).status,400);
-assert.equal((await call('/screening',{phone:appointmentPhone,age:35,center:'oke-ogbo',date:today,reminder:true})).status,400);
 // Asubiaro screens on Fridays only, except closed dates (three weeks covers a closure and an open Friday)
 const facilitiesBuild=await build({entryPoints:['supabase/functions/server/facilities.ts'],bundle:true,write:false,format:'esm'});
 const {closedDates}=await import('data:text/javascript;base64,'+Buffer.from(facilitiesBuild.outputFiles[0].text).toString('base64'));
 assert.deepEqual(closedDates.asubiaro.slice(0,3),['2026-12-25','2026-12-28','2027-01-01']);
 for(let i=0;i<21;i++){const day=new Date(Date.parse(today)+i*86400000),date=day.toISOString().slice(0,10);const expected=day.getUTCDay()===5&&!closedDates.asubiaro.includes(date)?200:400;assert.equal((await call('/screening',{phone:appointmentPhone,age:35,center:'asubiaro',date,reminder:false})).status,expected,`Asubiaro ${date}`);}
+const openFriday=Array.from({length:21},(_,i)=>new Date(Date.parse(today)+i*86400000)).find(d=>d.getUTCDay()===5&&!closedDates.asubiaro.includes(d.toISOString().slice(0,10))).toISOString().slice(0,10);
+assert.equal((await call('/screening',{phone:appointmentPhone,age:35,center:'asubiaro',date:openFriday,reminder:true})).status,400,'Reminders need a push subscription');
 records.set(`user:${appointmentPhone}:push-subscription`,{endpoint:'https://example.invalid/push'});
-assert.equal((await call('/screening',{phone:appointmentPhone,age:35,center:'oke-ogbo',date:today,reminder:true})).status,200);
+// Oke-Ogbo gives health education only, so it cannot be booked on any day
+for(let i=0;i<7;i++)assert.equal((await call('/screening',{phone:appointmentPhone,age:35,center:'oke-ogbo',date:new Date(Date.parse(today)+i*86400000).toISOString().slice(0,10),reminder:false})).status,400);
+const booking={phone:appointmentPhone,age:35,center:'asubiaro',date:openFriday,reminder:true};
+assert.equal((await call('/screening',booking)).status,200);
+// Reminders go out 0–2 days ahead; move the saved booking so the check does not depend on the weekday it runs
+const patchBooking=(change)=>records.set(`user:${appointmentPhone}:screening`,{...records.get(`user:${appointmentPhone}:screening`),...change});
+patchBooking({date:today,center:'oke-ogbo'});
+assert.equal((await call('/reminders/run',{})).body.accepted,0,'No reminder for an earlier Oke-Ogbo booking');
+patchBooking({center:'asubiaro'});
 const run=await call('/reminders/run',{});assert.equal(run.body.accepted,1);assert.equal(globalThis.__review.pushes.length,1);
 assert.equal((await call('/reminders/run',{})).body.accepted,0);
 await call('/screening/completed',{phone:appointmentPhone,completed:true});
-await call('/screening',{phone:appointmentPhone,age:35,center:'oke-ogbo',date:today,reminder:true});
+patchBooking({date:openFriday});
+await call('/screening',booking);
 assert.equal(records.get(`user:${appointmentPhone}:screening`).completed,true);
+patchBooking({date:today});
 assert.equal((await call('/reminders/run',{})).body.accepted,0);
 await call('/push-subscription/disable',{phone:appointmentPhone});assert.equal(records.get(`user:${appointmentPhone}:screening`).reminder,false);
 console.log('PASS: appointment validation, push prerequisite, simulated reminder sending, duplicate suppression, preserved completion and reminder opt-out.');

@@ -39,9 +39,12 @@ export function ScreeningScreen({ onNavigate }: ScreeningScreenProps) {
         const screening = await getScreeningData(user.phone);
         if (screening && !cancelled) {
           if (screening.age) setAge(String(screening.age));
-          setCenter(screening.center || "");
-          setDate(screening.date || "");
-          setReminder(screening.reminder === true);
+          // A booking at a hospital that does not screen is left blank, so she chooses again
+          if (screeningFacilities.some((f) => f.id === screening.center)) {
+            setCenter(screening.center);
+            setDate(screening.date || "");
+            setReminder(screening.reminder === true);
+          }
         }
       } catch {
         // No saved appointment yet

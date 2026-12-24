@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import svgPaths from "../imports/svg-zo5315z5zy";
 import { useLanguage } from "../app/components/LanguageContext";
-import { screeningFacilities, studyInfo } from "../app/studyInfo";
+import { studyFacilities, studyInfo } from "../app/studyInfo";
 import { copy, questions, steps } from "./content";
 import homeEn from "./screens/home-en.png";
 import homeYo from "./screens/home-yo.png";
@@ -91,7 +91,7 @@ export function LandingPage() {
               </ul>
               <h3 className="hospitals-title">{c("hospitalsTitle")}</h3>
               <dl className="hospitals">
-                {screeningFacilities.map((f) => (
+                {studyFacilities.map((f) => (
                   <div key={f.id}>
                     <dt>{f.name}</dt>
                     <dd>{f.details[language] || f.details.en || t("library.facilityFallback")}</dd>

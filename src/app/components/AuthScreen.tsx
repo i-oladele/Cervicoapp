@@ -6,7 +6,7 @@ import { useUser } from "./UserContext";
 import { registerUser, loginUser, resetPin } from "./api";
 import { SaveRecoveryCode } from "./RecoveryCode";
 import { ChevronDown } from "lucide-react";
-import { screeningFacilities } from "../studyInfo";
+import { studyFacilities } from "../studyInfo";
 
 const normalisePhone = (value: string) => value.replace(/\s/g, "").replace(/^0/, "+234");
 
@@ -256,7 +256,7 @@ export function AuthScreen({ onAuth, initialTab = "register" }: { onAuth: () => 
                   style={fontInstrument}
                 >
                   <option value="" disabled>{t("auth.facilityPlaceholder")}</option>
-                  {screeningFacilities.map((f) => <option key={f.id} value={f.name}>{f.name}</option>)}
+                  {studyFacilities.map((f) => <option key={f.id} value={f.name}>{f.name}</option>)}
                 </select>
                 <ChevronDown className="absolute right-[12px] top-1/2 -translate-y-1/2 text-[#c6c6c6] pointer-events-none" size={24} />
               </span>

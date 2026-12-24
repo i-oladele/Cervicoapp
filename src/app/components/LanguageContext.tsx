@@ -173,7 +173,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "library.faq8.q": "Is cervical cancer curable?",
     "library.faq8.a": "Yes, especially when detected early. Pre-cancerous changes are highly treatable, and early-stage cervical cancer has a high cure rate with surgery, radiation, or chemotherapy. This is why regular screening is so important.",
     "library.faq9.q": "What is VIA?",
-    "library.faq9.a": "VIA (visual inspection with acetic acid) is a quick screening test used at the study hospitals. A trained health worker applies dilute vinegar to the cervix and looks for white areas that may be early changes. It needs no laboratory, and you usually get the result at the same visit. VILI is similar but uses Lugol’s iodine.",
+    "library.faq9.a": "VIA (visual inspection with acetic acid) is a quick screening test used at the State Specialist Hospital, Asubiaro. A trained health worker applies dilute vinegar to the cervix and looks for white areas that may be early changes. It needs no laboratory, and you usually get the result at the same visit. VILI is similar but uses Lugol’s iodine.",
 
     // Screening
     "screening.title": "Get Yourself Screened",
@@ -417,7 +417,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "library.faq8.q": "Ṣé a lè wo àrùn jẹjẹrẹ ọrùn ilé-ọmọ sàn?",
     "library.faq8.a": "Bẹ́ẹ̀ ni, ní pàtàkì nígbà tí a bá rí i ní ìpele àkọ́kọ́. Àwọn àyípadà ṣáájú àrùn jẹjẹrẹ lè wòsàn dáadáa, àrùn jẹjẹrẹ ní ìpele àkọ́kọ́ sì ní ìṣeéṣe wíwòsàn gíga pẹ̀lú iṣẹ́ abẹ, ìtànṣán, tàbí oògùn. Nítorí ìdí èyí, àyẹ̀wò déédéé ṣe pàtàkì púpọ̀.",
     "library.faq9.q": "Kí ni VIA?",
-    "library.faq9.a": "VIA (àyẹ̀wò ojú pẹ̀lú acetic acid) jẹ́ àyẹ̀wò kíákíá tí a ń ṣe ní àwọn ilé ìwòsàn ìwádìí. Òṣìṣẹ́ ìlera tó ti kọ́ṣẹ́ yóò fi ọtí kíkan tí a ti là sí ọrùn ilé-ọmọ, yóò sì wo àwọn ibi tó di funfun, èyí tó lè jẹ́ àyípadà ìbẹ̀rẹ̀. Kò nílò ilé ìwádìí, o sì sábà máa ń mọ àbájáde ní ọjọ́ kan náà. VILI fẹ́rẹ̀ jọ ọ́, ṣùgbọ́n Lugol’s iodine ni wọ́n ń lò.",
+    "library.faq9.a": "VIA (àyẹ̀wò ojú pẹ̀lú acetic acid) jẹ́ àyẹ̀wò kíákíá tí a ń ṣe ní State Specialist Hospital, Asubiaro. Òṣìṣẹ́ ìlera tó ti kọ́ṣẹ́ yóò fi ọtí kíkan tí a ti là sí ọrùn ilé-ọmọ, yóò sì wo àwọn ibi tó di funfun, èyí tó lè jẹ́ àyípadà ìbẹ̀rẹ̀. Kò nílò ilé ìwádìí, o sì sábà máa ń mọ àbájáde ní ọjọ́ kan náà. VILI fẹ́rẹ̀ jọ ọ́, ṣùgbọ́n Lugol’s iodine ni wọ́n ń lò.",
 
     // Screening
     "screening.title": "Ṣe Àyẹ̀wò Ara Rẹ",

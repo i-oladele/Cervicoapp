@@ -15,7 +15,7 @@ import {
 import { completeModules } from "./api";
 import { SlideIllustration } from "./SlideIllustration";
 import { librarySlides, type LibraryIcon } from "../libraryContent";
-import { screeningFacilities } from "../studyInfo";
+import { studyFacilities } from "../studyInfo";
 
 const fontInstrument = { fontFamily: "'Instrument Sans', sans-serif" };
 
@@ -53,7 +53,7 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
   const isLastSlide = currentModule === librarySlides.length - 1;
   const done = slidesCompleted || progress.modulesCompleted;
   const SlideIcon = icons[slide.icon];
-  const facilityText = (f: (typeof screeningFacilities)[number]) => f.details[language] || f.details.en || t("library.facilityFallback");
+  const facilityText = (f: (typeof studyFacilities)[number]) => f.details[language] || f.details.en || t("library.facilityFallback");
 
   const listen = async () => {
     if (!("speechSynthesis" in window)) {
@@ -61,7 +61,7 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
       return;
     }
     const parts = [slide.heading[language], slide.body[language]];
-    if (slide.action === "facilities") screeningFacilities.forEach((f) => parts.push(f.name, facilityText(f)));
+    if (slide.action === "facilities") studyFacilities.forEach((f) => parts.push(f.name, facilityText(f)));
     try {await narrate(parts.join(". "),language);} catch {toast.error(t('library.listenUnsupported'));}
   };
 
@@ -154,7 +154,7 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
 
           {slide.action === "facilities" && (
             <ul className="mt-[12px] flex flex-col gap-[10px]">
-              {screeningFacilities.map((f) => (
+              {studyFacilities.map((f) => (
                 <li key={f.id} className="rounded-[8px] bg-[#f6f6f6] p-[12px]">
                   <p className="text-[15px] text-black" style={{ fontWeight: 600 }}>{f.name}</p>
                   <p className="text-[14px] text-[#444] mt-[2px]">{facilityText(f)}</p>

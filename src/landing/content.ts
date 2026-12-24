@@ -15,7 +15,7 @@ export const copy = {
   calendarAlt: { en: "The app’s booking screen, with a hospital chosen and the available Fridays shown on a calendar", yo: "Ojú-ìwé yíyan ọjọ́ àyẹ̀wò nínú àpù náà, pẹ̀lú àwọn ọjọ́ Ẹtì tó wà" },
   stepsTitle: { en: "How it works", yo: "Bí ó ṣe ń ṣiṣẹ́" },
   bookTitle: { en: "Choose a date, and get a reminder", yo: "Yan ọjọ́ kan, kí o sì gba ìránnilétí" },
-  bookBody: { en: "Pick your hospital and the calendar shows the days you can choose. If you turn reminders on, your phone tells you:", yo: "Yan ilé ìwòsàn rẹ, kàlẹ́ńdà yóò sì fi àwọn ọjọ́ tí o lè yàn hàn ọ́. Bí o bá tan ìránnilétí, fóònù rẹ yóò sọ fún ọ ní:" },
+  bookBody: { en: "Pick the screening hospital and the calendar shows the days you can choose. If you turn reminders on, your phone tells you:", yo: "Yan ilé ìwòsàn àyẹ̀wò, kàlẹ́ńdà yóò sì fi àwọn ọjọ́ tí o lè yàn hàn ọ́. Bí o bá tan ìránnilétí, fóònù rẹ yóò sọ fún ọ ní:" },
   hospitalsTitle: { en: "Study hospitals", yo: "Àwọn ilé ìwòsàn ìwádìí" },
   studyTitle: { en: "Part of a University of Ibadan study", yo: "Apá kan ìwádìí Yunifásítì Ìbàdàn" },
   privacyTitle: { en: "Your information", yo: "Àlàyé nípa rẹ" },

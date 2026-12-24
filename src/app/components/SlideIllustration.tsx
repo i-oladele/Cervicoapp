@@ -372,7 +372,7 @@ const illustrations: Record<string, Illustration> = {
     ),
   },
   where: {
-    alt: { en: "Map sketch of Osun State with the two study hospitals: Asubiaro in Osogbo and Oke-Ogbo in Ile-Ife.", yo: "Àwòrán máàpù Ìpínlẹ̀ Ọ̀ṣun pẹ̀lú ilé ìwòsàn ìwádìí méjèèjì: Asubiaro ní Òṣogbo àti Oke-Ogbo ní Ile-Ife." },
+    alt: { en: "Map sketch of Osun State with the two study hospitals: Asubiaro in Osogbo, which does screening, and Oke-Ogbo in Ile-Ife, which gives health education only.", yo: "Àwòrán máàpù Ìpínlẹ̀ Ọ̀ṣun pẹ̀lú ilé ìwòsàn ìwádìí méjèèjì: Asubiaro ní Òṣogbo, tí ń ṣe àyẹ̀wò, àti Oke-Ogbo ní Ile-Ife, tí ń ṣe ẹ̀kọ́ ìlera nìkan." },
     draw: (l) => (
       <g>
         <rect x={8} y={8} width={304} height={136} rx={14} fill={C.tealLight} />
@@ -382,7 +382,8 @@ const illustrations: Record<string, Illustration> = {
         {[[84, 62], [226, 104]].map(([px, py]) => (
           <g key={px} transform={`translate(${px} ${py})`}>
             <path d="M0 0 C-14 -16 -14 -32 0 -32 C14 -32 14 -16 0 0 Z" fill={C.teal} />
-            <path d="M0 -26 V-14 M-6 -20 H6" stroke="#ffffff" strokeWidth={3} />
+            {/* The cross marks the hospital that screens */}
+            {px === 84 ? <path d="M0 -26 V-14 M-6 -20 H6" stroke="#ffffff" strokeWidth={3} /> : <circle cx={0} cy={-20} r={5} fill="#ffffff" />}
           </g>
         ))}
         <Text x={84} y={80} size={12} weight={700} lines="Asubiaro" />

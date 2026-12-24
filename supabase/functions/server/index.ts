@@ -1,6 +1,6 @@
 import webpush from "npm:web-push@3.6.7";
 import { questions, questionnaireVersion as currentVersion, needsSpecify, scoreKnowledge, knowledgeScoringVersion } from "./questionnaire.ts";
-import { isScreeningDay, isClosedDate } from "./facilities.ts";
+import { screeningCenters, isScreeningDay, isClosedDate } from "./facilities.ts";
 import { Hono } from "npm:hono";
 import { cors } from "npm:hono/cors";
 import { logger } from "npm:hono/logger";
@@ -312,7 +312,7 @@ app.post("/make-server-bcdc6876/screening", async (c) => {
     }
 
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < lagosDate() || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10)!==date) return c.json({error:'Choose today or a future date'},400);
-    if(!['asubiaro','oke-ogbo'].includes(center)||!Number.isInteger(Number(age))||Number(age)<18||Number(age)>120||typeof reminder!=='boolean')return c.json({error:'Invalid appointment details'},400);
+    if(!screeningCenters.includes(center)||!Number.isInteger(Number(age))||Number(age)<18||Number(age)>120||typeof reminder!=='boolean')return c.json({error:'Invalid appointment details'},400);
     if(!isScreeningDay(center,date))return c.json({error:'Screening at this hospital is on Fridays only. Choose a Friday.'},400);
     if(isClosedDate(center,date))return c.json({error:'The clinic is closed on this date. Choose another date.'},400);
     if(reminder && !await kv.get(`user:${phone}:push-subscription`))return c.json({error:'Enable push notifications before saving reminders'},400);
@@ -433,6 +433,8 @@ app.post('/make-server-bcdc6876/reminders/run',async(c)=>{
  for(const profile of records.filter((r:any)=>r.phone&&r.registeredAt)) {
  const phone=profile.phone, screening=await kv.get(`user:${phone}:screening`);
  if(!screening?.reminder||screening.completed)continue;
+ // Bookings saved while Oke-Ogbo was still offered: do not send women to a hospital that does not screen.
+ if(!screeningCenters.includes(screening.center))continue;
  const days=Math.round((Date.parse(screening.date)-Date.parse(today))/86400000);
  if(![0,1,2].includes(days))continue;
  const key=`user:${phone}:reminder-delivery:${screening.date}:${days}`;

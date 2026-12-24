@@ -12,8 +12,8 @@ Cervical cancer is largely preventable through screening, but uptake stays low w
 
 - **Consent first:** a translated consent screen with the researcher's contact details and the study's ethics approval number, shown before any data is collected.
 - **Private sign-in:** participants use a PIN instead of a password, with private one-time recovery codes for a forgotten PIN (no SMS or email needed).
-- **Questionnaires with gates:** the 36-item study instrument is split into stages. The baseline (Sections A–C) unlocks the learning modules, and an endline questionnaire follows them. Each stage is timestamped.
-- **Knowledge scoring:** Section B (12 items) is scored 0–12 using the researchers' rules. Each item's point and the scoring version are stored with the answers, so earlier submissions can be rescored.
+- **Questionnaires with gates:** the 46-item study instrument is split into stages. The baseline (Sections A–C) unlocks the learning modules, and an endline questionnaire follows them. Each stage is timestamped.
+- **Knowledge scoring:** the 11 True/False/Don't know statements in Section B (Q16–26) are scored 0–11. A correct answer scores 1; a wrong answer or "Don't know" scores 0. Each item's point and the scoring version are stored with the answers, so earlier submissions can be rescored.
 - **Learning library:** illustrated slides with read-aloud narration (speech synthesis) and videos, in English and Yoruba.
 - **Screening plans and reminders:** participants plan a screening appointment and can subscribe to web push reminders, sent daily by a scheduled job.
 - **Accessibility:** responsive, mobile-first layouts and accessibility fixes across the app.

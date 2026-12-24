@@ -119,8 +119,8 @@ export const librarySlides: LibrarySlide[] = [
     icon: "via",
     heading: { en: "VIA and VILI", yo: "VIA àti VILI" },
     body: {
-      en: "VIA and VILI are quick screening tests used at the study hospitals.\n• A trained nurse or doctor gently opens the vagina with a speculum to see the cervix.\n• They apply dilute vinegar (acetic acid) for VIA, or Lugol’s iodine for VILI.\n• After a minute or two, they look for areas that look different, which may be early changes.\n\nYou usually get the result at the same visit.",
-      yo: "VIA àti VILI jẹ́ àyẹ̀wò kíákíá tí a ń ṣe ní àwọn ilé ìwòsàn ìwádìí.\n• Nọ́ọ̀sì tàbí dókítà tó ti kọ́ṣẹ́ yóò fi irinṣẹ́ (speculum) ṣí ojú-ara díẹ̀ láti rí ọrùn ilé-ọmọ.\n• Wọn yóò fi ọtí kíkan (acetic acid) sí i fún VIA, tàbí Lugol’s iodine fún VILI.\n• Lẹ́yìn ìṣẹ́jú kan tàbí méjì, wọn yóò wo àwọn ibi tó yàtọ̀, èyí tó lè jẹ́ àyípadà ìbẹ̀rẹ̀.\n\nO sábà máa ń mọ àbájáde rẹ ní ọjọ́ kan náà.",
+      en: "VIA and VILI are quick screening tests used at the State Specialist Hospital, Asubiaro.\n• A trained nurse or doctor gently opens the vagina with a speculum to see the cervix.\n• They apply dilute vinegar (acetic acid) for VIA, or Lugol’s iodine for VILI.\n• After a minute or two, they look for areas that look different, which may be early changes.\n\nYou usually get the result at the same visit.",
+      yo: "VIA àti VILI jẹ́ àyẹ̀wò kíákíá tí a ń ṣe ní State Specialist Hospital, Asubiaro.\n• Nọ́ọ̀sì tàbí dókítà tó ti kọ́ṣẹ́ yóò fi irinṣẹ́ (speculum) ṣí ojú-ara díẹ̀ láti rí ọrùn ilé-ọmọ.\n• Wọn yóò fi ọtí kíkan (acetic acid) sí i fún VIA, tàbí Lugol’s iodine fún VILI.\n• Lẹ́yìn ìṣẹ́jú kan tàbí méjì, wọn yóò wo àwọn ibi tó yàtọ̀, èyí tó lè jẹ́ àyípadà ìbẹ̀rẹ̀.\n\nO sábà máa ń mọ àbájáde rẹ ní ọjọ́ kan náà.",
     },
   },
   {
@@ -180,8 +180,8 @@ export const librarySlides: LibrarySlide[] = [
     action: "facilities",
     heading: { en: "Where to get screened", yo: "Ibi tí o ti lè ṣe àyẹ̀wò" },
     body: {
-      en: "Screening is available at the two study hospitals:",
-      yo: "A ń ṣe àyẹ̀wò ní ilé ìwòsàn ìwádìí méjèèjì:",
+      en: "Screening is done at Asubiaro, Osogbo. Oke-Ogbo, Ile-Ife gives health education only.",
+      yo: "A ń ṣe àyẹ̀wò ní Asubiaro, Òṣogbo. Ẹ̀kọ́ ìlera nìkan ni Oke-Ogbo, Ile-Ife ń ṣe.",
     },
   },
   {
