@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { DayPicker } from "react-day-picker";
+import { DayPicker, type Matcher } from "react-day-picker";
 import { format } from "date-fns";
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLanguage } from "./LanguageContext";
@@ -10,10 +10,12 @@ interface DatePickerProps {
   value: string;
   onChange: (dateStr: string) => void;
   placeholder?: string;
-  disabled?: { before?: Date; after?: Date; };
+  disabled?: Matcher | Matcher[];
+  // Month to open on when no date is chosen yet
+  firstAvailable?: Date;
 }
 
-export function DatePicker({ value, onChange, placeholder, disabled }: DatePickerProps) {
+export function DatePicker({ value, onChange, placeholder, disabled, firstAvailable }: DatePickerProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const { t } = useLanguage();
@@ -71,7 +73,7 @@ export function DatePicker({ value, onChange, placeholder, disabled }: DatePicke
             mode="single"
             selected={selected}
             onSelect={handleSelect}
-            defaultMonth={selected || new Date()}
+            defaultMonth={selected || firstAvailable || new Date()}
             disabled={disabled ? disabled : { before: new Date() }}
             showOutsideDays
             classNames={{

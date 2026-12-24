@@ -4,23 +4,24 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const compiled=await build({entryPoints:['supabase/functions/server/questionnaire.ts'],bundle:true,write:false,format:'esm'});
 const {questions,scoreKnowledge}=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
-assert.equal(questions.length,36);
-// Knowledge score: 12 items (Q11–22), 1 point each, using the researcher's rules for Q11, Q12 and Q15
+assert.equal(questions.length,46);
+assert.deepEqual(questions.map(q=>q.id),Array.from({length:46},(_,i)=>String(i+1)),'Questions must be numbered 1–46 in order');
+assert.deepEqual(['A','B','C','D'].map(section=>questions.filter(q=>q.section===section).length),[13,13,7,13]);
+// Knowledge score: the 11 True/False statements (Q16–26), 1 point per correct answer; Don't know scores 0
 const byId=Object.fromEntries(questions.map(q=>[q.id,q]));
-for(let n=11;n<=22;n++){if(n===12)continue;const q=byId[String(n)];const scoring=q.options.filter(o=>scoreKnowledge({[q.id]:o}).items[q.id]===1);assert.equal(scoring.length,n===15?2:1,`Q${n} should have ${n===15?2:1} scoring option(s), found: ${scoring.join(' | ')}`);}
-assert.deepEqual(byId['15'].options.filter(o=>scoreKnowledge({'15':o}).items['15']),['All women','All sexually active women']);
-assert.equal(scoreKnowledge({'11':'Yes'}).items['11'],1);assert.equal(scoreKnowledge({'11':'No'}).items['11'],0);
-assert.equal(scoreKnowledge({'12':['Friends']}).items['12'],1);assert.equal(scoreKnowledge({'12':['Friends','Health workers']}).items['12'],1);
-assert.equal(scoreKnowledge({'12':[]}).items['12'],0);assert.equal(scoreKnowledge({'12':null}).items['12'],0);
-const best=Object.fromEntries(['11','13','14','15','16','17','18','19','20','21','22'].map(id=>[id,byId[id].options.find(o=>scoreKnowledge({[id]:o}).items[id])]));best['12']=['Health workers'];
-assert.deepEqual([scoreKnowledge(best).score,scoreKnowledge(best).total],[12,12]);
-assert.equal(scoreKnowledge({...best,'11':'No','12':null}).score,10,'Answering No to Q11 skips Q12, so both score 0');
-assert.equal(scoreKnowledge({}).score,0);
-assert.deepEqual(['A','B','C','D'].map(section=>questions.filter(q=>q.section===section).length),[10,12,6,8]);
-assert.equal(new Set(questions.map(q=>q.id)).size,36);
+const correct={16:'True',17:'True',18:'True',19:'True',20:'False',21:'False',22:'True',23:'True',24:'False',25:'True',26:'True'};
+for(const [id,answer] of Object.entries(correct)){assert.deepEqual(byId[id].options,['True','False','Don’t know']);assert.equal(byId[id].when,null,`Q${id} is asked of every woman`);assert.deepEqual(byId[id].options.filter(o=>scoreKnowledge({[id]:o}).items[id]===1),[answer],`Q${id} answer key`);}
+assert.deepEqual([scoreKnowledge(correct).score,scoreKnowledge(correct).total],[11,11]);
+assert.equal(scoreKnowledge({'14':'Yes','15':['Friends']}).score,0,'Awareness questions are not scored');
+for(const q of questions){if(q.when)assert.ok(byId[q.when[0]].options.includes(q.when[1])&&Number(q.when[0])<Number(q.id),`Q${q.id} skip rule`);for(const o of q.specify||[])assert.ok(q.options.includes(o),`Q${q.id} specify option ${o}`);}
+const {yorubaQuestions,yorubaOptions}=await import('data:text/javascript;base64,'+Buffer.from((await build({entryPoints:['src/app/components/questionnaireYoruba.ts'],bundle:true,write:false,format:'esm'})).outputFiles[0].text).toString('base64'));
+assert.deepEqual(Object.keys(yorubaQuestions),questions.map(q=>q.id),'Yoruba questions must match the English ones');
+const allOptions=new Set(questions.flatMap(q=>q.options||[]));
+assert.deepEqual([...allOptions].filter(o=>!yorubaOptions[o]),[],'Options without Yoruba');
+assert.deepEqual(Object.keys(yorubaOptions).filter(o=>!allOptions.has(o)),[],'Unused Yoruba options');
 const shown=(type,answers)=>questions.filter(q=>(type==='endline'||q.section!=='D')&&(!q.when||answers[q.when[0]]===q.when[1]));
-assert.equal(shown('baseline',{'11':'Yes','23':'Yes','25':'Yes'}).length,28);
-assert.equal(shown('endline',{'11':'No','23':'No','25':'No'}).length,31);
+assert.equal(shown('baseline',{'14':'Yes','27':'Yes','29':'Yes'}).length,32);
+assert.equal(shown('endline',{'14':'No','27':'No','29':'No'}).length,41);
 const handlers={};let notification;
 vm.runInNewContext(fs.readFileSync('public/sw.js','utf8'),{self:{addEventListener:(name,fn)=>handlers[name]=fn,registration:{showNotification:async(title,options)=>notification={title,options}}}});
 let pending;handlers.push({data:{json:()=>({title:'Ìránnilétí àyẹ̀wò',body:'Ọjọ́ àyẹ̀wò rẹ',data:{url:'/'}})},waitUntil:p=>pending=p});await pending;
@@ -60,4 +61,4 @@ const ui=['AssessmentScreen','AuthScreen','HomeScreen','LibraryScreen','Screenin
 for(const english of ['Complete your baseline assessment before','Complete baseline and learning modules','>Section {','Study facility<','Questionnaire serial number<','Forgot PIN?<','Have you done your','"Completed"','Book Screening Appointment','Enable push notifications before','Choose a centre and','Please specify"'])assert.ok(!ui.includes(english),`Hard-coded English left in UI: ${english}`);
 assert.match(translations.en['auth.phoneError'],/0 followed by 10 digits/,'Phone error should mention numbers starting with 0');
 assert.ok(!/Ikirun|Ipetu/.test(fs.readFileSync('src/app/components/AuthScreen.tsx','utf8')),'Control-group facilities should not be offered at registration');
-console.log('Passed questionnaire structure, skip logic, Yoruba notification display, server compilation, English/Yoruba key parity, library content and review regressions, 12-item knowledge scoring. Live delivery remains unverified.');
+console.log('Passed questionnaire structure, skip logic, Yoruba notification display, server compilation, English/Yoruba key parity, library content and review regressions, 11-statement knowledge scoring. Live delivery remains unverified.');

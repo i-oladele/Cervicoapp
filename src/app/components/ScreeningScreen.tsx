@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { ChevronDown } from "lucide-react";
+import { addDays, format } from "date-fns";
 import { toast } from "sonner";
 import { useLanguage } from "./LanguageContext";
 import { useUser } from "./UserContext";
@@ -10,6 +11,7 @@ import { BackgroundLogo } from "./BackgroundLogo";
 import { BottomNav } from "./BottomNav";
 import { PushNotificationSettings } from "./PushNotificationSettings";
 import { screeningFacilities, facilityName } from "../studyInfo";
+import { screeningWeekdays, closedDates, isScreeningDay, isClosedDate } from "../../../supabase/functions/server/facilities";
 
 const fontInstrument = { fontFamily: "'Instrument Sans', sans-serif" };
 
@@ -61,6 +63,8 @@ export function ScreeningScreen({ onNavigate }: ScreeningScreenProps) {
   const handleSave = async () => {
     const today = [new Date().getFullYear(), String(new Date().getMonth() + 1).padStart(2, "0"), String(new Date().getDate()).padStart(2, "0")].join("-");
     if (!center || !date || date < today) { toast.error(t("screening.dateError")); return; }
+    if (!isScreeningDay(center, date)) { toast.error(t("screening.fridayOnly")); return; }
+    if (isClosedDate(center, date)) { toast.error(t("screening.closedDate")); return; }
     if (!/^\d+$/.test(age) || Number(age) < 18 || Number(age) > 120) { toast.error(t("screening.ageError")); return; }
     if (reminder && (typeof Notification === "undefined" || Notification.permission !== "granted")) { toast.error(t("screening.enablePush")); return; }
     if (!user) {
@@ -90,6 +94,15 @@ export function ScreeningScreen({ onNavigate }: ScreeningScreenProps) {
       setSaving(false);
     }
   };
+
+  // First bookable date, so the calendar never opens on a month with nothing to choose
+  const firstAvailable = Array.from({ length: 90 }, (_, i) => addDays(new Date(), i)).find((d) => {
+    const day = format(d, "yyyy-MM-dd");
+    return isScreeningDay(center, day) && !isClosedDate(center, day);
+  });
+  const upcomingClosures = (closedDates[center] || [])
+    .map((d) => new Date(d + "T00:00:00"))
+    .filter((d) => d >= new Date(new Date().setHours(0,0,0,0)));
 
   return (
     <div className="bg-[#f8fafc] size-full relative flex flex-col overflow-hidden">
@@ -126,7 +139,10 @@ export function ScreeningScreen({ onNavigate }: ScreeningScreenProps) {
             <div className="relative bg-white rounded-[8px] border border-[#c6c6c6]">
               <select aria-label={t("screening.center")}
                 value={center}
-                onChange={(e) => setCenter(e.target.value)}
+                onChange={(e) => {
+                  setCenter(e.target.value);
+                  if (date && (!isScreeningDay(e.target.value, date) || isClosedDate(e.target.value, date))) setDate("");
+                }}
                 className="w-full p-[12px] pr-[40px] text-[16px] text-[#333] bg-transparent border-none appearance-none outline-none cursor-pointer"
                 style={fontInstrument}
               >
@@ -143,8 +159,15 @@ export function ScreeningScreen({ onNavigate }: ScreeningScreenProps) {
             <DatePicker
               value={date}
               onChange={(d) => setDate(d)}
-              placeholder={t("screening.datePlaceholder")} disabled={{before: new Date(new Date().setHours(0,0,0,0))}}
+              firstAvailable={firstAvailable}
+              placeholder={t("screening.datePlaceholder")} disabled={[
+                { before: new Date(new Date().setHours(0,0,0,0)) },
+                ...(screeningWeekdays[center] ? [{ dayOfWeek: [0,1,2,3,4,5,6].filter((d) => !screeningWeekdays[center].includes(d)) }] : []),
+                ...(closedDates[center] || []).map((d) => new Date(d + "T00:00:00")),
+              ]}
             />
+            {screeningWeekdays[center] && <p className="text-[14px] text-[#444]" style={fontInstrument}>{t("screening.fridayOnly")}</p>}
+            {upcomingClosures.length > 0 && <p className="text-[14px] text-[#444]" style={fontInstrument}>{t("screening.closedOn")} {upcomingClosures.map((d) => d.toLocaleDateString("en-GB")).join(", ")}</p>}
           </div>
 
           {/* Reminder Toggle */}

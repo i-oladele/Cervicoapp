@@ -1,1 +1,1 @@
-export { questions, questionnaireVersion } from "../../../supabase/functions/server/questionnaire";
+export { questions, questionnaireVersion, needsSpecify } from "../../../supabase/functions/server/questionnaire";

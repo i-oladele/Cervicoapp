@@ -1,5 +1,6 @@
 import webpush from "npm:web-push@3.6.7";
-import { questions, scoreKnowledge, knowledgeScoringVersion } from "./questionnaire.ts";
+import { questions, questionnaireVersion as currentVersion, needsSpecify, scoreKnowledge, knowledgeScoringVersion } from "./questionnaire.ts";
+import { isScreeningDay, isClosedDate } from "./facilities.ts";
 import { Hono } from "npm:hono";
 import { cors } from "npm:hono/cors";
 import { logger } from "npm:hono/logger";
@@ -241,7 +242,7 @@ app.post("/make-server-bcdc6876/assessment", async (c) => {
     const previous = await kv.get(`user:${phone}:progress`) || {};
     if (previous[type === 'baseline' ? 'baselineCompleted' : 'endlineCompleted']) return c.json({error:'This assessment has already been submitted'},409);
     if (type === 'endline' && (!previous.baselineCompleted || !previous.modulesCompleted)) return c.json({error:'Complete baseline and modules first'},403);
-    if (questionnaireVersion !== 'appendix-II-2026-11' || !answers || Array.isArray(answers)) return c.json({error:'Use the revised questionnaire'},400);
+    if (questionnaireVersion !== currentVersion || !answers || Array.isArray(answers)) return c.json({error:'Use the revised questionnaire'},400);
     for(const q of questions.filter(q=>type==='endline'||q.section!=='D')) {
       const applicable=!q.when||answers[q.when[0]]===q.when[1];
       if(!applicable) {answers[q.id]=null;continue;}
@@ -250,7 +251,7 @@ app.post("/make-server-bcdc6876/assessment", async (c) => {
       else if(q.options) {if(!q.options.includes(value))return c.json({error:`Invalid answer to question ${q.id}`},400);}
       else if(typeof value!=='string'||!value.trim()) return c.json({error:`Question ${q.id} is required`},400);
       if(q.kind==='number'&&(!/^\d+$/.test(value)||Number(value)<(q.id==='1'?18:0)||Number(value)>120))return c.json({error:`Invalid number for question ${q.id}`},400);
-      if(q.kind==='other'&&String(value).startsWith('Other')&&!String(answers[q.id+'Other']||'').trim())return c.json({error:'Specify your other response'},400);
+      if(needsSpecify(q,value)&&!String(answers[q.id+'Other']||'').trim())return c.json({error:'Specify your other response'},400);
     }
     const knowledge = scoreKnowledge(answers);
     const { score, total } = knowledge;
@@ -312,6 +313,8 @@ app.post("/make-server-bcdc6876/screening", async (c) => {
 
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < lagosDate() || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10)!==date) return c.json({error:'Choose today or a future date'},400);
     if(!['asubiaro','oke-ogbo'].includes(center)||!Number.isInteger(Number(age))||Number(age)<18||Number(age)>120||typeof reminder!=='boolean')return c.json({error:'Invalid appointment details'},400);
+    if(!isScreeningDay(center,date))return c.json({error:'Screening at this hospital is on Fridays only. Choose a Friday.'},400);
+    if(isClosedDate(center,date))return c.json({error:'The clinic is closed on this date. Choose another date.'},400);
     if(reminder && !await kv.get(`user:${phone}:push-subscription`))return c.json({error:'Enable push notifications before saving reminders'},400);
     const previous=await kv.get(`user:${phone}:screening`);
     const screeningData = {

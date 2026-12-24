@@ -16,7 +16,15 @@ const call=async(path,body)=>routes.get('POST /make-server-bcdc6876'+path)({req:
 assert.equal((await call('/modules/complete',{phone,engagement:{}})).status,403);
 assert.equal((await call('/assessment',{phone,type:'endline',answers:{},questionnaireVersion})).status,403);
 const answers=Object.fromEntries(questions.map(q=>[q.id,q.options?(q.kind==='multi'?[q.options[0]]:q.options[0]):q.kind==='number'?(q.id==='1'?'35':'2'):'Test response']));
-let result=await call('/assessment',{phone,type:'baseline',answers,questionnaireVersion});assert.equal(result.status,200);assert(result.body.progress.baselineCompletedAt);assert.equal(records.get(`user:${phone}:assessment:baseline`).answers['1'],'35');
+const rejected=async(changes,version=questionnaireVersion)=>assert.equal((await call('/assessment',{phone,type:'baseline',answers:{...answers,...changes},questionnaireVersion:version})).status,400);
+await rejected({},'appendix-II-2026-11');
+await rejected({'16':'Yes'});
+await rejected({'5':'Other'});
+await rejected({'31':'Private health facility'});
+await rejected({'29':'No','32':'Other'});
+let result=await call('/assessment',{phone,type:'baseline',answers,questionnaireVersion});assert.equal(result.status,200);
+assert.equal(records.get(`user:${phone}:assessment:baseline`).answers['32'],null,'Reason for no screening is skipped when screened');
+assert.deepEqual([result.body.assessment.score,result.body.assessment.total],[8,11]);assert(result.body.progress.baselineCompletedAt);assert.equal(records.get(`user:${phone}:assessment:baseline`).answers['1'],'35');
 assert.equal((await call('/assessment',{phone,type:'baseline',answers,questionnaireVersion})).status,409);
 result=await call('/modules/complete',{phone,engagement:{0:5000}});assert.equal(result.status,200);assert(result.body.progress.modulesCompletedAt);
 result=await call('/assessment',{phone,type:'endline',answers,questionnaireVersion});assert.equal(result.status,200);assert(result.body.progress.endlineCompletedAt);
@@ -41,13 +49,18 @@ const appointmentPhone=account.phone;
 const today=new Date(Date.now()+3600000).toISOString().slice(0,10);
 assert.equal((await call('/screening',{phone:appointmentPhone,age:35,center:'asubiaro',date:'2026-02-30',reminder:false})).status,400);
 assert.equal((await call('/screening',{phone:appointmentPhone,age:35,center:'unknown',date:today,reminder:false})).status,400);
-assert.equal((await call('/screening',{phone:appointmentPhone,age:35,center:'asubiaro',date:today,reminder:true})).status,400);
+assert.equal((await call('/screening',{phone:appointmentPhone,age:35,center:'oke-ogbo',date:today,reminder:true})).status,400);
+// Asubiaro screens on Fridays only, except closed dates (three weeks covers a closure and an open Friday)
+const facilitiesBuild=await build({entryPoints:['supabase/functions/server/facilities.ts'],bundle:true,write:false,format:'esm'});
+const {closedDates}=await import('data:text/javascript;base64,'+Buffer.from(facilitiesBuild.outputFiles[0].text).toString('base64'));
+assert.deepEqual(closedDates.asubiaro.slice(0,3),['2026-12-25','2026-12-28','2027-01-01']);
+for(let i=0;i<21;i++){const day=new Date(Date.parse(today)+i*86400000),date=day.toISOString().slice(0,10);const expected=day.getUTCDay()===5&&!closedDates.asubiaro.includes(date)?200:400;assert.equal((await call('/screening',{phone:appointmentPhone,age:35,center:'asubiaro',date,reminder:false})).status,expected,`Asubiaro ${date}`);}
 records.set(`user:${appointmentPhone}:push-subscription`,{endpoint:'https://example.invalid/push'});
-assert.equal((await call('/screening',{phone:appointmentPhone,age:35,center:'asubiaro',date:today,reminder:true})).status,200);
+assert.equal((await call('/screening',{phone:appointmentPhone,age:35,center:'oke-ogbo',date:today,reminder:true})).status,200);
 const run=await call('/reminders/run',{});assert.equal(run.body.accepted,1);assert.equal(globalThis.__review.pushes.length,1);
 assert.equal((await call('/reminders/run',{})).body.accepted,0);
 await call('/screening/completed',{phone:appointmentPhone,completed:true});
-await call('/screening',{phone:appointmentPhone,age:35,center:'asubiaro',date:today,reminder:true});
+await call('/screening',{phone:appointmentPhone,age:35,center:'oke-ogbo',date:today,reminder:true});
 assert.equal(records.get(`user:${appointmentPhone}:screening`).completed,true);
 assert.equal((await call('/reminders/run',{})).body.accepted,0);
 await call('/push-subscription/disable',{phone:appointmentPhone});assert.equal(records.get(`user:${appointmentPhone}:screening`).reminder,false);
