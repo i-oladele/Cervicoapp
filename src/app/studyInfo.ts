@@ -19,7 +19,7 @@ export const studyInfo = {
 // { en: "Tuesdays and Thursdays, 8am–2pm. Free during the study.", yo: "..." }.
 // While it is empty the app asks the participant to check with the research assistant.
 export const screeningFacilities: { id: string; name: string; details: Bilingual }[] = [
-  { id: "asubiaro", name: "State Specialist Hospital, Asubiaro, Osogbo", details: { en: "", yo: "" } },
+  { id: "asubiaro", name: "State Specialist Hospital, Asubiaro, Osogbo", details: { en: "Screening day: Fridays (gynaecology clinic), 8am–4pm. Cost: free.", yo: "Ọjọ́ àyẹ̀wò: ọjọ́ Ẹtì (Friday), ní ilé ìwòsàn àwọn obìnrin (gynaecology clinic), láti aago mẹ́jọ àárọ̀ sí aago mẹ́rin ìrọ̀lẹ́. Owó: ọ̀fẹ́ ni." } },
   { id: "oke-ogbo", name: "State Hospital, Oke-Ogbo, Ile-Ife", details: { en: "", yo: "" } },
 ];
 
